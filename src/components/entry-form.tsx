@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { Combobox } from "./combobox";
 import type { EntryFormState } from "@/lib/entries";
 
 type Props = {
@@ -28,9 +29,10 @@ export function EntryForm({
   submitLabel = "Lagre gjett",
 }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
-  const [picks, setPicks] = useState<string[]>(
-    multipliers.map((_, i) => String(initial?.picks[i] ?? "")),
+  const [picks, setPicks] = useState<(number | null)[]>(
+    multipliers.map((_, i) => initial?.picks[i] ?? null),
   );
+  const [pickError, setPickError] = useState<string | null>(null);
 
   return (
     <form
@@ -39,6 +41,15 @@ export function EntryForm({
       // fields after a validation error, so players do not lose what they typed.
       onSubmit={(e) => {
         e.preventDefault();
+        // The comboboxes submit through hidden inputs, which the browser cannot mark as
+        // required, so check for empty slots here (the server checks again).
+        const missing = picks.findIndex((p) => p === null);
+        if (missing >= 0) {
+          setPickError(`Velg en nisse for ${multipliers[missing]}×.`);
+          document.getElementById(`pick-slot-${missing}`)?.querySelector<HTMLInputElement>("input[role=combobox]")?.focus();
+          return;
+        }
+        setPickError(null);
         const formData = new FormData(e.currentTarget);
         startTransition(() => formAction(formData));
       }}
@@ -68,35 +79,27 @@ export function EntryForm({
         </p>
         <div className="space-y-3">
           {multipliers.map((m, i) => (
-            <div key={i} className="flex items-center gap-3">
+            <div key={i} id={`pick-slot-${i}`} className="flex items-center gap-3">
               <span className="w-10 shrink-0 text-center font-display text-xl font-extrabold text-gold">
                 {m}×
               </span>
-              <select
+              <Combobox
                 name={`pick_${i}`}
-                required
+                label={`Valg ${i + 1} (${m}×)`}
                 value={picks[i]}
-                onChange={(e) =>
-                  setPicks((prev) =>
-                    prev.map((p, j) => (j === i ? e.target.value : p)),
-                  )
-                }
-                className="field"
-                aria-label={`Valg ${i + 1} (${m}×)`}
-              >
-                <option value="">Velg deltaker…</option>
-                {contestants.map((c) => (
-                  <option
-                    key={c.id}
-                    value={c.id}
-                    disabled={
-                      picks.includes(String(c.id)) && picks[i] !== String(c.id)
-                    }
-                  >
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onChange={(id) => {
+                  setPicks((prev) => prev.map((p, j) => (j === i ? id : p)));
+                  setPickError(null);
+                }}
+                options={contestants.map((c) => {
+                  const slot = picks.findIndex((p, j) => j !== i && p === c.id);
+                  return {
+                    id: c.id,
+                    name: c.name,
+                    disabledReason: slot >= 0 ? `valgt som ${multipliers[slot]}×` : undefined,
+                  };
+                })}
+              />
             </div>
           ))}
         </div>
@@ -141,7 +144,15 @@ export function EntryForm({
         </fieldset>
       )}
 
-      {state?.error && (
+      {pickError && (
+        <p
+          className="rounded-lg border border-berry bg-berry/15 p-3 text-sm"
+          role="alert"
+        >
+          {pickError}
+        </p>
+      )}
+      {state?.error && !pickError && (
         <p
           className="rounded-lg border border-berry bg-berry/15 p-3 text-sm"
           role="alert"

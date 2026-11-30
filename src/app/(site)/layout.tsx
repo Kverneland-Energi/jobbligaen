@@ -7,6 +7,7 @@ const nav = [
   { href: "/bli-med", label: "Bli med" },
   { href: "/sesong", label: "Tidligere år" },
   { href: "/tv", label: "TV-visning" },
+  { href: "/qr", label: "QR-kode" },
 ];
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {

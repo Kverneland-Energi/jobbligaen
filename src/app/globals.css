@@ -70,6 +70,8 @@ body {
     radial-gradient(900px 500px at 85% 110%, rgba(232, 181, 74, 0.10) 0%, transparent 70%),
     radial-gradient(800px 500px at 10% 100%, rgba(210, 60, 60, 0.08) 0%, transparent 70%),
     linear-gradient(180deg, #0b1a24 0%, var(--night) 45%, #0e231c 100%);
+  /* The shorthand above resets the colour; keep a solid base so long pages never show white. */
+  background-color: var(--night);
   background-attachment: fixed;
 }
 
