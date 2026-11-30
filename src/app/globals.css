@@ -1,26 +1,192 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --night: #0d1f1a;
+  --pine: #143229;
+  --pine-2: #1b4236;
+  --line: #2a5446;
+  --snow: #f6f1e7;
+  --muted: #a9bdb4;
+  --berry: #d23c3c;
+  --berry-2: #b02e2e;
+  --gold: #e8b54a;
+  /* Contestant status. Validated for colour-blind separation (deutan ΔE 20.7) and
+     paired with icons, so status never relies on colour alone. */
+  --in: #4cc27a; /* still hiding: dark text, 7.6:1 */
+  --out: #b3302d; /* knocked out: light text, 5.5:1 */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-night: var(--night);
+  --color-pine: var(--pine);
+  --color-pine-2: var(--pine-2);
+  --color-line: var(--line);
+  --color-snow: var(--snow);
+  --color-muted: var(--muted);
+  --color-berry: var(--berry);
+  --color-berry-2: var(--berry-2);
+  --color-gold: var(--gold);
+  --color-in: var(--in);
+  --color-out: var(--out);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-fraunces);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--night);
+  color: var(--snow);
+  min-height: 100dvh;
+}
+
+/* Form controls in the dark theme */
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-pine/80 shadow-lg shadow-black/20;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-berry px-4 py-2 font-semibold text-white transition hover:bg-berry-2 disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm text-snow transition hover:bg-pine-2;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-night px-3 py-2 text-snow placeholder:text-muted/60 focus:border-gold focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-muted;
+  }
+}
+
+/* ---------- Festive backdrop (see components/festive-background.tsx) ---------- */
+body {
+  background:
+    radial-gradient(1200px 600px at 50% -200px, #1f4a3c 0%, transparent 70%),
+    radial-gradient(900px 500px at 85% 110%, rgba(232, 181, 74, 0.10) 0%, transparent 70%),
+    radial-gradient(800px 500px at 10% 100%, rgba(210, 60, 60, 0.08) 0%, transparent 70%),
+    linear-gradient(180deg, #0b1a24 0%, var(--night) 45%, #0e231c 100%);
+  background-attachment: fixed;
+}
+
+.festive-bg .stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(0.9px 0.9px at 331px 77px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 49px 37px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 96px 187px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.6px 0.6px at 519px 109px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.6px 0.6px at 444px 214px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 92px 282px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 579px 63px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 645px 298px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 590px 299px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 226px 23px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 136px 148px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 553px 60px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.7px 0.7px at 573px 92px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 584px 96px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 560px 32px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 633px 105px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 544px 218px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 476px 299px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 370px 153px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.7px 0.7px at 184px 124px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 307px 268px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 351px 229px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 74px 60px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.7px 0.7px at 168px 175px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(0.6px 0.6px at 500px 215px, rgba(255,244,214,0.9) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 684px 39px, rgba(255,244,214,0.9) 50%, transparent 100%);
+  background-size: 700px 700px;
+  opacity: 0.7;
+  animation: stars-twinkle 6s ease-in-out infinite alternate;
+}
+
+.festive-bg .snow {
+  position: absolute;
+  inset: calc(var(--tile) * -1) calc(var(--tile) * -1) 0 calc(var(--tile) * -1);
+  background-size: var(--tile) var(--tile);
+  will-change: transform;
+  animation: snowfall var(--speed) linear infinite;
+}
+.festive-bg .snow-far {
+  --tile: 220px;
+  --speed: 38s;
+  --drift: 30px;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(1.3px 1.3px at 146px 202px, rgba(255,255,255,0.58) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 177px 89px, rgba(255,255,255,0.67) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 116px 17px, rgba(255,255,255,0.78) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 121px 178px, rgba(255,255,255,0.5) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 179px 79px, rgba(255,255,255,0.8) 50%, transparent 100%),
+    radial-gradient(1.0px 1.0px at 210px 114px, rgba(255,255,255,0.6) 50%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 171px 88px, rgba(255,255,255,0.63) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 43px 156px, rgba(255,255,255,0.5) 50%, transparent 100%),
+    radial-gradient(0.9px 0.9px at 196px 73px, rgba(255,255,255,0.56) 50%, transparent 100%),
+    radial-gradient(0.8px 0.8px at 100px 127px, rgba(255,255,255,0.62) 50%, transparent 100%);
+}
+.festive-bg .snow-mid {
+  --tile: 340px;
+  --speed: 26s;
+  --drift: -50px;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(2.1px 2.1px at 281px 142px, rgba(255,255,255,0.79) 50%, transparent 100%),
+    radial-gradient(2.0px 2.0px at 281px 142px, rgba(255,255,255,0.85) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 194px 118px, rgba(255,255,255,0.57) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 118px 337px, rgba(255,255,255,0.67) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 301px 93px, rgba(255,255,255,0.51) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 214px 273px, rgba(255,255,255,0.7) 50%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 64px 263px, rgba(255,255,255,0.73) 50%, transparent 100%),
+    radial-gradient(2.1px 2.1px at 27px 233px, rgba(255,255,255,0.78) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 286px 200px, rgba(255,255,255,0.64) 50%, transparent 100%);
+}
+.festive-bg .snow-near {
+  --tile: 520px;
+  --speed: 17s;
+  --drift: 70px;
+  opacity: 0.7;
+  filter: blur(0.6px);
+  background-image:
+    radial-gradient(2.3px 2.3px at 493px 410px, rgba(255,255,255,0.56) 50%, transparent 100%),
+    radial-gradient(2.4px 2.4px at 213px 451px, rgba(255,255,255,0.66) 50%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 53px 104px, rgba(255,255,255,0.59) 50%, transparent 100%),
+    radial-gradient(2.9px 2.9px at 103px 372px, rgba(255,255,255,0.57) 50%, transparent 100%),
+    radial-gradient(2.4px 2.4px at 212px 385px, rgba(255,255,255,0.63) 50%, transparent 100%),
+    radial-gradient(2.8px 2.8px at 355px 372px, rgba(255,255,255,0.58) 50%, transparent 100%),
+    radial-gradient(2.8px 2.8px at 499px 477px, rgba(255,255,255,0.65) 50%, transparent 100%);
+}
+
+@keyframes snowfall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--drift), var(--tile), 0); }
+}
+@keyframes stars-twinkle {
+  from { opacity: 0.45; }
+  to { opacity: 0.8; }
+}
+
+/* Fairy lights: each bulb glows in its own colour and twinkles on its own beat. */
+.bulb {
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: bulb-twinkle 2.6s ease-in-out infinite;
+}
+@keyframes bulb-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-bg .snow,
+  .festive-bg .stars,
+  .bulb {
+    animation: none;
+  }
 }

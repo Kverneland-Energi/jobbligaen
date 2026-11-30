@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jobbligaen
 
-## Getting Started
+Lunsjkonkurransen til julekalenderen: gjett, tabell og TV-visning.
 
-First, run the development server:
+**Regler:** Hver spiller rangerer 5 deltakere med faktor 5×, 4×, 3×, 2× og 1×. En nisse gir like mange poeng som antall luker den er med (luken den ryker ut, eller dagens luke). Nissene som er igjen etter siste luke er vinnere og får én luke ekstra (25 av 24). Hvert riktige sideveddemål (ja/nei) gir 10 poeng når fasiten er satt.
+
+## Sider
+
+| Side | Innhold |
+|---|---|
+| `/` | Tabell for aktiv sesong |
+| `/tv` | Fullskjerm-tabell for lunsjrommet (oppdateres hvert 30. sekund) |
+| `/deltakere` | Hvilke nisser som er igjen, og hvem som har røket ut |
+| `/bli-med` | Spillerne gjetter og kan endre gjettene sine fram til fristen |
+| `/spiller/[id]` | Poeng for én spiller, linje for linje |
+| `/sesong` | Tidligere år |
+| `/admin` | Dagens luke, sideveddemål, deltakere, gjett og innstillinger (passord) |
+
+## Utvikling
 
 ```bash
+cp .env.example .env.local    # sett ADMIN_PASSWORD og SESSION_SECRET
+docker compose up -d          # lokal Postgres på port 5433
+npm install
+npm run db:migrate
+npm run import -- jobbligaen_2025_nissene_i_skjul.xlsx --year 2025   # valgfritt: 2025-arkivet
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `npm test` kjører testene for poengberegningen. Når 2025-regnearket ligger i mappen, sjekkes det også at appen gir samme totaler som regnearket.
+- `npm run db:generate` lager en ny migrering etter endringer i `src/db/schema.ts`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy (Vercel + Neon)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Lag en Postgres-database (Vercel → Storage → Neon) og kopier tilkoblingsstrengen.
+2. Importer repoet i Vercel og sett miljøvariablene `DATABASE_URL`, `ADMIN_PASSWORD` og `SESSION_SECRET` (`openssl rand -hex 32`).
+3. Kjør migreringer mot produksjonsdatabasen fra din egen maskin: `DATABASE_URL=… npm run db:migrate`.
+   Importer 2025 på samme måte om ønskelig.
 
-## Learn More
+## Hvert år
 
-To learn more about Next.js, take a look at the following resources:
+1. **Før 1. desember:** Admin → *Ny sesong*: tittel, frist, deltakere og sideveddemål. Huk av for «aktiv sesong».
+2. Del lenken til `/bli-med`. Spillerne får en egen lenke til å endre gjettene sine fram til fristen.
+3. **Hver dag:** Admin → *Dagens luke*: velg luken og hvem som røk ut, og lagre.
+4. **Underveis eller til slutt:** sett fasit på sideveddemålene.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Teknisk
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 15 (App Router, server actions), Drizzle ORM + Postgres, Tailwind CSS v4, Vitest.
+Poenglogikken ligger i `src/lib/scoring.ts` som rene funksjoner. Poeng lagres aldri, de beregnes ved hver visning.
