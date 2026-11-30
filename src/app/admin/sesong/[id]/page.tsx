@@ -38,6 +38,9 @@ export default async function AdminSeasonPage({ params }: { params: Promise<{ id
             {season.picksLockAt && ` (frist ${formatDateTime(season.picksLockAt)})`}
           </p>
         </div>
+        {season.isActive && (
+          <Link href="/qr" className="btn-ghost">Vis QR-kode</Link>
+        )}
         {!season.isActive && (
           <form action={setActiveSeason.bind(null, season.id)}><button className="btn-ghost">Gjør aktiv</button></form>
         )}
