@@ -130,7 +130,7 @@ export function scoreEntry(entry: EntryInput, season: SeasonInput): EntryScore {
   };
 }
 
-/** Sorted by total (desc), then name. Tied totals share a position (1, 2, 2, 4). */
+/** Sorted by total (desc), then name. Tied totals share a position, and the next total gets the next number (1, 2, 2, 3). */
 export function leaderboard(entries: EntryInput[], season: SeasonInput): LeaderboardRow[] {
   const scored = entries
     .map((e) => scoreEntry(e, season))
@@ -138,7 +138,7 @@ export function leaderboard(entries: EntryInput[], season: SeasonInput): Leaderb
 
   let position = 0;
   return scored.map((row, i) => {
-    if (i === 0 || row.total !== scored[i - 1].total) position = i + 1;
+    if (i === 0 || row.total !== scored[i - 1].total) position += 1;
     return { ...row, position };
   });
 }

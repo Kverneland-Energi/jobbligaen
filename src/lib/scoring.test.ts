@@ -71,7 +71,7 @@ describe("scoreEntry", () => {
 });
 
 describe("leaderboard", () => {
-  it("sorts by total and shares positions on ties", () => {
+  it("sorts by total and shares positions on ties without skipping numbers", () => {
     const rows = leaderboard(
       [
         { id: 1, playerName: "Low", picks: [4], sideBetAnswers: {} },
@@ -83,7 +83,7 @@ describe("leaderboard", () => {
     expect(rows.map((r) => [r.playerName, r.position, r.total])).toEqual([
       ["Tie A", 1, 50],
       ["Tie B", 1, 50],
-      ["Low", 3, 5],
+      ["Low", 2, 5],
     ]);
   });
 });
