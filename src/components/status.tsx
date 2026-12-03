@@ -37,20 +37,29 @@ export function StatusIcon({ status, size = "sm" }: { status: ContestantStatus; 
 }
 
 /** Small key explaining the pill colours, so the colours are never the only cue. */
-export function StatusLegend({ showWinner, className = "" }: { showWinner: boolean; className?: string }) {
+export function StatusLegend({
+  showWinner,
+  large = false,
+  className = "",
+}: {
+  showWinner: boolean;
+  /** TV size: bigger text and swatches. */
+  large?: boolean;
+  className?: string;
+}) {
   const items: ContestantStatus[] = showWinner ? ["winner", "out"] : ["hiding", "out"];
   return (
-    <ul className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted ${className}`}>
+    <ul className={`flex flex-wrap items-center gap-y-1 text-muted ${large ? "gap-x-6 text-lg" : "gap-x-4 text-xs"} ${className}`}>
       {items.map((s) => (
-        <li key={s} className="flex items-center gap-1.5">
-          <span className={`inline-flex h-4 min-w-6 items-center justify-center rounded-full px-1 ${statusFill[s]}`}>
-            <StatusIcon status={s} />
+        <li key={s} className={`flex items-center ${large ? "gap-2" : "gap-1.5"}`}>
+          <span className={`inline-flex items-center justify-center rounded-full px-1 ${large ? "h-6 min-w-9" : "h-4 min-w-6"} ${statusFill[s]}`}>
+            <StatusIcon status={s} size={large ? "lg" : "sm"} />
           </span>
           {statusLabel[s]}
         </li>
       ))}
-      <li className="flex items-center gap-1.5">
-        <span className="h-3 w-6 rounded-full bg-gradient-to-r from-out via-pine-2 to-in" aria-hidden />
+      <li className={`flex items-center ${large ? "gap-2" : "gap-1.5"}`}>
+        <span className={`rounded-full bg-gradient-to-r from-out via-pine-2 to-in ${large ? "h-4 w-9" : "h-3 w-6"}`} aria-hidden />
         Totalpoeng: under / over medianen
       </li>
     </ul>

@@ -27,10 +27,16 @@ describe("contestantScore", () => {
   const day10 = { currentDay: 10, totalDays: 24 };
   const finished = { currentDay: 24, totalDays: 24 };
 
-  it("uses the found day, or the current day while hiding", () => {
+  it("uses the found day, or the next day while hiding", () => {
     expect(contestantScore({ foundOnDay: 3 }, day10)).toBe(3);
-    expect(contestantScore({ foundOnDay: null }, day10)).toBe(10);
-    expect(contestantScore({ foundOnDay: 12 }, day10)).toBe(10);
+    expect(contestantScore({ foundOnDay: 10 }, day10)).toBe(10);
+    expect(contestantScore({ foundOnDay: null }, day10)).toBe(11);
+    expect(contestantScore({ foundOnDay: 12 }, day10)).toBe(11);
+  });
+
+  it("gives everyone 0 before the first day is recorded", () => {
+    expect(contestantScore({ foundOnDay: null }, { currentDay: 0, totalDays: 24 })).toBe(0);
+    expect(contestantScore({ foundOnDay: null }, { currentDay: 1, totalDays: 24 })).toBe(2);
   });
 
   it("gives winners one more day than those knocked out on the last day", () => {
@@ -42,7 +48,7 @@ describe("contestantScore", () => {
 
   it("has no winners before the last door", () => {
     expect(contestantStatus({ foundOnDay: null }, { currentDay: 23, totalDays: 24 })).toBe("hiding");
-    expect(contestantScore({ foundOnDay: null }, { currentDay: 23, totalDays: 24 })).toBe(23);
+    expect(contestantScore({ foundOnDay: null }, { currentDay: 23, totalDays: 24 })).toBe(24);
   });
 });
 
@@ -52,8 +58,8 @@ describe("scoreEntry", () => {
       { id: 1, playerName: "P", picks: [1, 2, 3, 4, 5], sideBetAnswers: {} },
       baseSeason,
     );
-    // 5*3 + 4*10 + 3*10 + 2*1 + 1*7
-    expect(s.pickPoints).toBe(15 + 40 + 30 + 2 + 7);
+    // 5*3 + 4*11 + 3*11 + 2*1 + 1*7
+    expect(s.pickPoints).toBe(15 + 44 + 33 + 2 + 7);
     expect(s.picks.map((p) => p.status)).toEqual(["out", "hiding", "hiding", "out", "out"]);
   });
 
@@ -71,7 +77,7 @@ describe("scoreEntry", () => {
 });
 
 describe("leaderboard", () => {
-  it("sorts by total and shares positions on ties", () => {
+  it("sorts by total and shares positions on ties without skipping", () => {
     const rows = leaderboard(
       [
         { id: 1, playerName: "Low", picks: [4], sideBetAnswers: {} },
@@ -81,10 +87,20 @@ describe("leaderboard", () => {
       baseSeason,
     );
     expect(rows.map((r) => [r.playerName, r.position, r.total])).toEqual([
-      ["Tie A", 1, 50],
-      ["Tie B", 1, 50],
-      ["Low", 3, 5],
+      ["Tie A", 1, 55],
+      ["Tie B", 1, 55],
+      ["Low", 2, 5],
     ]);
+  });
+
+  it("gives the next total the next position however many share a spot", () => {
+    const entries = [2, 2, 2, 2, 2, 1, 1, 1, 4].map((pick, i) => ({
+      id: i + 1,
+      playerName: `P${i + 1}`,
+      picks: [pick],
+      sideBetAnswers: {},
+    }));
+    expect(leaderboard(entries, baseSeason).map((r) => r.position)).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 3]);
   });
 });
 
