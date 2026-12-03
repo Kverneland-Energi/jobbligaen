@@ -109,7 +109,9 @@ export function Standings({ board, tv = false, linkPlayers = true }: { board: Se
       {tv ? (
         // The TV has no room to repeat the podium, and the rest of the table is shrunk to fit the screen.
         <>
-          {tableRows.length > 0 && <StatusLegend showWinner={finished} large className="mb-3" />}
+          {tableRows.length > 0 && (
+            <StatusLegend showWinner={finished} showSideBets={board.sideBets.length > 0} large className="mb-3" />
+          )}
           <FitToHeight className="min-h-0 flex-1">{table}</FitToHeight>
         </>
       ) : (
@@ -256,7 +258,9 @@ export function Leaderboard({
 
   return (
     <>
-      {showLegend && <StatusLegend showWinner={finished} large={tv} className="mb-3" />}
+      {showLegend && (
+        <StatusLegend showWinner={finished} showSideBets={rows[0].sideBets.length > 0} large={tv} className="mb-3" />
+      )}
       {/* On wide TVs: two columns filled top-to-bottom, left column first, then the right. */}
       <ol
         className={tv ? "grid gap-2 xl:grid-flow-col xl:grid-cols-2 xl:grid-rows-(--tv-rows)" : "space-y-2"}
@@ -277,11 +281,7 @@ export function Leaderboard({
                 {row.picks.map((p) => (
                   <PickChip key={p.rank} pick={p} tv={tv} />
                 ))}
-                {row.sideBetPoints > 0 && (
-                  <span className={`rounded-full border border-gold/60 px-2 py-0.5 font-medium text-gold ${tv ? "text-base" : "text-xs"}`}>
-                    Sideveddemål +{row.sideBetPoints}
-                  </span>
-                )}
+                {row.sideBets.length > 0 && <SideBetAnswers row={row} tv={tv} />}
               </div>
             </div>
             <div
@@ -311,6 +311,39 @@ function Position({ position, tv }: { position: number; tv: boolean }) {
     >
       {position}
     </div>
+  );
+}
+
+/** Fill for an answer letter: correct, wrong, or not decided yet. */
+const answerFill = {
+  correct: "bg-in text-night",
+  wrong: "bg-out text-snow",
+  open: "border border-line text-muted",
+};
+
+/** The player's side-bet answers as J/N letters, coloured by whether they were right, and the points. */
+function SideBetAnswers({ row, tv }: { row: LeaderboardRow; tv: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-0.5 rounded-full border border-gold/60 font-medium ${tv ? "py-0.5 pl-1 pr-2.5 text-base" : "py-0.5 pl-0.5 pr-2 text-xs"}`}
+      aria-label={`Sideveddemål: ${row.sideBetPoints} poeng`}
+    >
+      {row.sideBets.map((b) => {
+        const result = b.outcome === null || b.answer === null ? "open" : b.answer === b.outcome ? "correct" : "wrong";
+        const answer = b.answer === null ? "Ikke svart" : b.answer ? "Ja" : "Nei";
+        const outcome = b.outcome === null ? "ikke avgjort" : b.outcome ? "ja" : "nei";
+        return (
+          <span
+            key={b.sideBetId}
+            title={`${b.question}: ${answer} (fasit: ${outcome})`}
+            className={`inline-flex items-center justify-center rounded-full font-bold leading-none ${tv ? "h-5 w-5 text-sm" : "h-4 w-4 text-[10px]"} ${answerFill[result]}`}
+          >
+            {b.answer === null ? "–" : b.answer ? "J" : "N"}
+          </span>
+        );
+      })}
+      <span className={`ml-1 font-bold tabular-nums ${row.sideBetPoints > 0 ? "text-gold" : "text-muted"}`}>+{row.sideBetPoints}</span>
+    </span>
   );
 }
 

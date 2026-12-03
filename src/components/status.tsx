@@ -39,10 +39,13 @@ export function StatusIcon({ status, size = "sm" }: { status: ContestantStatus; 
 /** Small key explaining the pill colours, so the colours are never the only cue. */
 export function StatusLegend({
   showWinner,
+  showSideBets = false,
   large = false,
   className = "",
 }: {
   showWinner: boolean;
+  /** Explain the J/N side-bet letters too. */
+  showSideBets?: boolean;
   /** TV size: bigger text and swatches. */
   large?: boolean;
   className?: string;
@@ -62,6 +65,15 @@ export function StatusLegend({
         <span className={`rounded-full bg-gradient-to-r from-out via-pine-2 to-in ${large ? "h-4 w-9" : "h-3 w-6"}`} aria-hidden />
         Totalpoeng: under / over medianen
       </li>
+      {showSideBets && (
+        <li className={`flex items-center ${large ? "gap-2" : "gap-1.5"}`}>
+          <span className="inline-flex gap-0.5" aria-hidden>
+            <span className={`inline-flex items-center justify-center rounded-full bg-in font-bold leading-none text-night ${large ? "h-5 w-5 text-sm" : "h-4 w-4 text-[10px]"}`}>J</span>
+            <span className={`inline-flex items-center justify-center rounded-full bg-out font-bold leading-none text-snow ${large ? "h-5 w-5 text-sm" : "h-4 w-4 text-[10px]"}`}>N</span>
+          </span>
+          Sideveddemål (Ja/Nei): riktig / feil
+        </li>
+      )}
     </ul>
   );
 }
