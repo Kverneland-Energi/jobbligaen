@@ -4,6 +4,7 @@ import { picksAreOpen, type SeasonBoard } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { contestantStatus, seasonFinished, type LeaderboardRow } from "@/lib/scoring";
 import { FitToHeight } from "./fit-to-height";
+import { SideBetsPanel } from "./side-bets";
 import { Crown, StatusIcon, StatusLegend, statusFill, statusLabel } from "./status";
 
 const medalStyles = [
@@ -95,7 +96,16 @@ export function Standings({ board, tv = false, linkPlayers = true }: { board: Se
   );
   return (
     <>
-      {showPodium && <Podium rows={rows} tv={tv} linkPlayers={linkPlayers} />}
+      {showPodium &&
+        (tv ? (
+          // Podium in the middle, side bets in the free space to its left, only as wide as they need.
+          <div className="mb-4 grid grid-cols-[minmax(0,1fr)_minmax(0,56rem)_minmax(0,1fr)] items-end gap-6">
+            {board.sideBets.length > 0 ? <SideBetsPanel board={board} className="w-fit max-w-full justify-self-start" /> : <div />}
+            <Podium rows={rows} tv linkPlayers={linkPlayers} className="" />
+          </div>
+        ) : (
+          <Podium rows={rows} linkPlayers={linkPlayers} />
+        ))}
       {tv ? (
         // The TV has no room to repeat the podium, and the rest of the table is shrunk to fit the screen.
         <>
@@ -122,13 +132,23 @@ const podiumStepHeight = { site: ["min-h-36", "min-h-28", "min-h-20"], tv: ["min
  * can share a step. Up to PODIUM_NAMES of them are listed above it on one wrapping line, with
  * "Delt (N)" when the place is shared. Everyone on a step has the same total.
  */
-export function Podium({ rows, tv = false, linkPlayers = true }: { rows: LeaderboardRow[]; tv?: boolean; linkPlayers?: boolean }) {
+export function Podium({
+  rows,
+  tv = false,
+  linkPlayers = true,
+  className = tv ? "mb-4" : "mb-8",
+}: {
+  rows: LeaderboardRow[];
+  tv?: boolean;
+  linkPlayers?: boolean;
+  className?: string;
+}) {
   const places = [2, 1, 3]
     .map((position) => ({ position, players: rows.filter((r) => r.position === position) }))
     .filter((p) => p.players.length > 0);
 
   return (
-    <section aria-label="Pallen" className={tv ? "mb-4" : "mb-8"}>
+    <section aria-label="Pallen" className={className}>
       <ol className={`mx-auto grid max-w-4xl items-end ${tv ? "gap-4" : "gap-2 sm:gap-3"}`} style={{ gridTemplateColumns: `repeat(${places.length}, minmax(0, 1fr))` }}>
         {places.map(({ position, players }) => (
           <li key={position} className="flex flex-col items-stretch" aria-label={`Plass ${position}`}>
