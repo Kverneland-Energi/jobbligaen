@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { picksAreOpen, type SeasonBoard } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { contestantStatus, seasonFinished, type LeaderboardRow } from "@/lib/scoring";
+import { FitToHeight } from "./fit-to-height";
 import { Crown, StatusIcon, StatusLegend, statusFill, statusLabel } from "./status";
 
 const medalStyles = [
@@ -10,7 +12,19 @@ const medalStyles = [
   "bg-[#c47f45] text-night", // bronze
 ];
 
-export function SeasonHeader({ board, compact = false }: { board: SeasonBoard; compact?: boolean }) {
+/**
+ * Season title with the door count and nisser left (or the winners) on the right.
+ * `leading` (e.g. the logo on the TV) goes before the title on the same row.
+ */
+export function SeasonHeader({
+  board,
+  compact = false,
+  leading,
+}: {
+  board: SeasonBoard;
+  compact?: boolean;
+  leading?: React.ReactNode;
+}) {
   const { season, contestants } = board;
   const finished = seasonFinished(season);
   const statuses = contestants.map((c) => ({ c, status: contestantStatus(c, season) }));
@@ -18,10 +32,13 @@ export function SeasonHeader({ board, compact = false }: { board: SeasonBoard; c
   const winners = statuses.filter((s) => s.status === "winner").map((s) => s.c.name);
 
   return (
-    <div className={`flex flex-wrap items-end justify-between gap-4 ${compact ? "mb-4" : "mb-6"}`}>
-      <div>
-        <p className="text-sm uppercase tracking-widest text-gold">Jobbligaen {season.year}</p>
-        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{season.title}</h1>
+    <div className={`flex flex-wrap justify-between gap-4 ${leading ? "items-center" : "items-end"} ${compact ? "mb-3" : "mb-6"}`}>
+      <div className="flex items-center gap-6">
+        {leading}
+        <div>
+          <p className="text-sm uppercase tracking-widest text-gold">Jobbligaen {season.year}</p>
+          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">{season.title}</h1>
+        </div>
       </div>
       <div className="flex flex-wrap gap-3">
         <Stat label="Luke" value={`${season.currentDay}/${season.totalDays}`} />
@@ -57,9 +74,99 @@ function Stat({ label, value }: { label: string; value: string }) {
 export function Standings({ board, tv = false, linkPlayers = true }: { board: SeasonBoard; tv?: boolean; linkPlayers?: boolean }) {
   const { season, rows } = board;
   if (picksAreOpen(season)) {
-    return <SignupList names={rows.map((r) => r.playerName)} lockAt={season.picksLockAt} tv={tv} />;
+    const list = <SignupList names={rows.map((r) => r.playerName)} lockAt={season.picksLockAt} tv={tv} />;
+    return tv ? <FitToHeight className="min-h-0 flex-1">{list}</FitToHeight> : list;
   }
-  return <Leaderboard rows={rows} tv={tv} linkPlayers={linkPlayers} finished={seasonFinished(season)} />;
+  // Before the first door everyone has 0 and shares first place, so a podium says nothing yet.
+  const showPodium = season.currentDay > 0 && rows.length > 0;
+  const finished = seasonFinished(season);
+  // On the site everyone stays in the table so their picks stay visible.
+  const tableRows = showPodium && tv ? rows.filter((r) => r.position > PODIUM_PLACES) : rows;
+  const table = (
+    <Leaderboard
+      rows={tableRows}
+      tv={tv}
+      linkPlayers={linkPlayers}
+      finished={finished}
+      hideEmpty={showPodium}
+      // On the TV the legend sits outside the shrink-to-fit area so it keeps its size.
+      showLegend={!tv}
+    />
+  );
+  return (
+    <>
+      {showPodium && <Podium rows={rows} tv={tv} linkPlayers={linkPlayers} />}
+      {tv ? (
+        // The TV has no room to repeat the podium, and the rest of the table is shrunk to fit the screen.
+        <>
+          {tableRows.length > 0 && <StatusLegend showWinner={finished} large className="mb-3" />}
+          <FitToHeight className="min-h-0 flex-1">{table}</FitToHeight>
+        </>
+      ) : (
+        table
+      )}
+    </>
+  );
+}
+
+const PODIUM_PLACES = 3;
+/** Names shown per step before the rest are cut off. */
+const PODIUM_NAMES = 3;
+/** Step heights for 1st, 2nd and 3rd place. */
+// Minimum heights, so a step grows rather than clipping its place and points. The shortest step
+// still fits both (site: ~74 px of content, TV: ~100 px).
+const podiumStepHeight = { site: ["min-h-36", "min-h-28", "min-h-20"], tv: ["min-h-36", "min-h-30", "min-h-26"] };
+
+/**
+ * The top three places as a podium (2nd, 1st, 3rd). Positions are dense, so several players
+ * can share a step. Up to PODIUM_NAMES of them are listed above it on one wrapping line, with
+ * "Delt (N)" when the place is shared. Everyone on a step has the same total.
+ */
+export function Podium({ rows, tv = false, linkPlayers = true }: { rows: LeaderboardRow[]; tv?: boolean; linkPlayers?: boolean }) {
+  const places = [2, 1, 3]
+    .map((position) => ({ position, players: rows.filter((r) => r.position === position) }))
+    .filter((p) => p.players.length > 0);
+
+  return (
+    <section aria-label="Pallen" className={tv ? "mb-4" : "mb-8"}>
+      <ol className={`mx-auto grid max-w-4xl items-end ${tv ? "gap-4" : "gap-2 sm:gap-3"}`} style={{ gridTemplateColumns: `repeat(${places.length}, minmax(0, 1fr))` }}>
+        {places.map(({ position, players }) => (
+          <li key={position} className="flex flex-col items-stretch" aria-label={`Plass ${position}`}>
+            {position === 1 && <Crown className={`mx-auto mb-1 text-gold ${tv ? "h-10 w-10" : "h-7 w-7"}`} />}
+            <p
+              className={`mb-2 text-center font-semibold leading-snug ${position === 1 ? (tv ? "text-3xl" : "text-lg sm:text-xl") : tv ? "text-2xl" : "text-base sm:text-lg"}`}
+              title={players.length > PODIUM_NAMES ? players.map((r) => r.playerName).join(", ") : undefined}
+            >
+              {players.slice(0, PODIUM_NAMES).map((row, i) => (
+                <Fragment key={row.entryId}>
+                  {i > 0 && ", "}
+                  {linkPlayers ? (
+                    <Link href={`/spiller/${row.entryId}`} className="hover:text-gold">{row.playerName}</Link>
+                  ) : (
+                    row.playerName
+                  )}
+                </Fragment>
+              ))}
+              {players.length > PODIUM_NAMES && <span className="text-muted"> …</span>}
+              {players.length > 1 && (
+                <span className={`ml-2 inline-block whitespace-nowrap rounded-full border border-line px-2 align-middle font-medium text-muted ${tv ? "text-lg" : "text-xs"}`}>
+                  Delt ({players.length})
+                </span>
+              )}
+            </p>
+            <div
+              className={`flex flex-col items-center justify-start rounded-t-2xl py-2 ${medalStyles[position - 1]} ${podiumStepHeight[tv ? "tv" : "site"][position - 1]}`}
+            >
+              <span className={`font-display font-extrabold leading-none tabular-nums ${tv ? "text-5xl" : "text-3xl"}`}>{position}</span>
+              <span className={`mt-1 font-display font-bold tabular-nums opacity-80 ${tv ? "text-2xl" : "text-base"}`}>
+                {players[0].total} p
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 function SignupList({ names, lockAt, tv }: { names: string[]; lockAt: Date | null; tv: boolean }) {
@@ -108,14 +215,19 @@ export function Leaderboard({
   tv = false,
   linkPlayers = true,
   finished = false,
+  hideEmpty = false,
+  showLegend = true,
 }: {
   rows: LeaderboardRow[];
   tv?: boolean;
   linkPlayers?: boolean;
   finished?: boolean;
+  /** Render nothing (instead of the "no entries" note) when there are no rows. */
+  hideEmpty?: boolean;
+  showLegend?: boolean;
 }) {
   if (rows.length === 0) {
-    return <p className="card p-6 text-muted">Ingen har gjettet ennå.</p>;
+    return hideEmpty ? null : <p className="card p-6 text-muted">Ingen har gjettet ennå.</p>;
   }
   const totals = rows.map((r) => r.total);
   const med = median(totals);
@@ -124,8 +236,12 @@ export function Leaderboard({
 
   return (
     <>
-      <StatusLegend showWinner={finished} className={tv ? "mb-3 text-sm" : "mb-3"} />
-      <ol className={tv ? "grid gap-2 xl:grid-cols-2" : "space-y-2"}>
+      {showLegend && <StatusLegend showWinner={finished} large={tv} className="mb-3" />}
+      {/* On wide TVs: two columns filled top-to-bottom, left column first, then the right. */}
+      <ol
+        className={tv ? "grid gap-2 xl:grid-flow-col xl:grid-cols-2 xl:grid-rows-(--tv-rows)" : "space-y-2"}
+        style={tv ? ({ "--tv-rows": `repeat(${Math.ceil(rows.length / 2)}, auto)` } as React.CSSProperties) : undefined}
+      >
         {rows.map((row) => (
           <li key={row.entryId} className={`card flex items-center gap-3 sm:gap-4 ${tv ? "px-5 py-3" : "px-3 py-3 sm:px-4"}`}>
             <Position position={row.position} tv={tv} />

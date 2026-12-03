@@ -2,7 +2,9 @@
  * Pure scoring logic, independent of the database.
  *
  * Rules (carried over from the 2025 spreadsheet, with its bugs fixed):
- * - A contestant scores the day they were found, or the current day if still hiding.
+ * - A contestant scores the day they were found. Once a day has been recorded, those still
+ *   hiding score the next day (currentDay + 1): they made it through the day, so they are
+ *   always one ahead of anyone knocked out on it. Before day 1 is recorded, everyone scores 0.
  * - Contestants still hiding once the last door (totalDays) is recorded are winners and
  *   score totalDays + 1, one more than anyone knocked out on the final day.
  * - Each player ranks contestants; pick #1 gets multipliers[0], pick #2 multipliers[1], ...
@@ -82,7 +84,7 @@ export function contestantScore(c: Pick<ContestantInput, "foundOnDay">, season: 
     case "winner":
       return season.totalDays + 1;
     case "hiding":
-      return season.currentDay;
+      return season.currentDay > 0 ? season.currentDay + 1 : 0;
   }
 }
 
@@ -130,7 +132,10 @@ export function scoreEntry(entry: EntryInput, season: SeasonInput): EntryScore {
   };
 }
 
-/** Sorted by total (desc), then name. Tied totals share a position (1, 2, 2, 4). */
+/**
+ * Sorted by total (desc), then name. Tied totals share a position and no positions are
+ * skipped (dense ranking: 1, 1, 1, 2, 3, 3, 4).
+ */
 export function leaderboard(entries: EntryInput[], season: SeasonInput): LeaderboardRow[] {
   const scored = entries
     .map((e) => scoreEntry(e, season))
@@ -138,7 +143,7 @@ export function leaderboard(entries: EntryInput[], season: SeasonInput): Leaderb
 
   let position = 0;
   return scored.map((row, i) => {
-    if (i === 0 || row.total !== scored[i - 1].total) position = i + 1;
+    if (i === 0 || row.total !== scored[i - 1].total) position++;
     return { ...row, position };
   });
 }
