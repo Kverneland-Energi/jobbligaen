@@ -21,8 +21,11 @@ export default async function TvPage() {
   if (!season) return <p className="p-10 text-2xl">Ingen sesong er satt opp ennå.</p>;
   const board = await loadPublicBoard(season);
   return (
-    // Exactly one screen tall (less the fairy lights), so the table can be fitted below the podium.
-    <main className="flex h-[calc(100dvh-2rem)] flex-col overflow-hidden px-6 py-4 lg:px-10">
+    // One screen tall (less the fairy lights), so the table can be fitted below the podium. lvh is
+    // the height with a phone's address bar hidden: the page is a little taller than the screen
+    // while the bar shows, so a swipe scrolls the bar away and the page then fills the screen.
+    // Desktop and TV browsers have no such bar, so lvh is the same as the window height there.
+    <main className="flex h-[calc(100lvh-2rem)] flex-col overflow-hidden px-6 py-4 lg:px-10">
       <AutoRefresh seconds={30} />
       <SeasonHeader board={board} compact leading={<Logo height={56} />} />
       <Standings board={board} tv linkPlayers={false} />
