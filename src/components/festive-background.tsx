@@ -108,7 +108,7 @@ const BULB_COLOURS = ["#ff4d4d", "#ffd34d", "#4dd97a", "#5bb8ff", "#ff8ad8"];
 export function FairyLights() {
   const swags = 28;
   return (
-    <div aria-hidden className="pointer-events-none flex h-8 overflow-hidden">
+    <div aria-hidden className="fairy-lights pointer-events-none flex h-8 overflow-hidden">
       {Array.from({ length: swags }, (_, s) => (
         <svg key={s} viewBox="0 0 120 32" className="h-8 w-[120px] shrink-0">
           <path d="M0 4 Q 60 26 120 4" fill="none" stroke="#0a1813" strokeWidth="1.6" />

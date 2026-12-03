@@ -192,3 +192,76 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Phone layout for the front page (see components/fit-to-screen.tsx) ----------
+   `fit-mode` is set on <html> on phones; the root font size is then scaled so the whole table fits
+   on one screen. Everything below is sized in rem so it follows that scaling. */
+.lb-short {
+  display: none;
+}
+html.fit-mode .site-shell { min-height: 0; max-width: 1200px; padding-inline: 0.6rem; }
+html.fit-mode .site-header { padding-block: 0.35rem; gap: 0.6rem; flex-wrap: nowrap; }
+html.fit-mode .site-header > a { font-size: 1rem; gap: 0.5rem; flex: none; }
+html.fit-mode .site-logo { height: 1.6rem; width: auto; }
+html.fit-mode .site-brand { padding-left: 0.5rem; }
+html.fit-mode .site-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; font-size: 0.8rem; gap: 0.1rem; }
+html.fit-mode .site-nav a { white-space: nowrap; padding: 0.2rem 0.45rem; }
+html.fit-mode .site-main { padding-bottom: 0.5rem; }
+html.fit-mode .site-footer { display: none; }
+
+html.fit-mode .season-header { margin-bottom: 0.4rem; gap: 0.5rem; align-items: center; }
+html.fit-mode .season-kicker { font-size: 0.6rem; }
+html.fit-mode .season-title { font-size: 1.2rem; line-height: 1.1; }
+html.fit-mode .season-stats { gap: 0.3rem; }
+html.fit-mode .season-stat { padding: 0.15rem 0.5rem; border-radius: 0.6rem; }
+html.fit-mode .season-stat-value { font-size: 0.95rem; }
+html.fit-mode .season-stat-label { font-size: 0.55rem; }
+
+html.fit-mode .podium { gap: 0.3rem; margin-bottom: 0.5rem; max-width: 30rem; }
+html.fit-mode .podium-crown { width: 0.9rem; height: 0.9rem; margin-bottom: 0.1rem; }
+html.fit-mode .podium-names { font-size: 0.68rem; line-height: 1.25; margin-bottom: 0.15rem; }
+html.fit-mode .podium-tied { font-size: 0.55rem; }
+html.fit-mode .podium-pts { font-size: 0.6rem; margin-bottom: 0.15rem; }
+html.fit-mode .podium-pts > span { font-size: 0.85rem; }
+html.fit-mode .podium-block { font-size: 1rem; padding-top: 0.2rem; border-radius: 0.45rem 0.45rem 0.15rem 0.15rem; }
+html.fit-mode .podium-1 .podium-block { height: 2.1rem; }
+html.fit-mode .podium-2 .podium-block { height: 1.6rem; }
+html.fit-mode .podium-3 .podium-block { height: 1.2rem; }
+
+html.fit-mode .lb-legend { font-size: 0.6rem; margin-bottom: 0.3rem; column-gap: 0.7rem; }
+
+/* One line per player */
+html.fit-mode .lb-list { display: grid; gap: 0.2rem; }
+html.fit-mode .lb-list > * { margin: 0; }
+html.fit-mode .lb-row { gap: 0.35rem; padding: 0.18rem 0.35rem; border-radius: 0.45rem; box-shadow: none; }
+html.fit-mode .lb-pos { width: 1.15rem; height: 1.15rem; font-size: 0.65rem; }
+html.fit-mode .lb-main { display: flex; align-items: center; gap: 0.35rem; }
+html.fit-mode .lb-name { flex: none; width: 5.6rem; font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.fit-mode .lb-chips { flex: 1; min-width: 0; margin-top: 0; flex-wrap: nowrap; gap: 0.15rem; overflow: hidden; }
+html.fit-mode .lb-chips > * { flex: none; font-size: 0.64rem; line-height: 1.5; padding: 0 0.3rem; gap: 0.15rem; white-space: nowrap; }
+html.fit-mode .lb-chip svg { width: 0.5rem; height: 0.5rem; }
+html.fit-mode .lb-full { display: none; }
+html.fit-mode .lb-short { display: inline; }
+html.fit-mode .lb-total { min-width: 1.9rem; padding: 0 0.25rem; border-radius: 0.35rem; font-size: 0.85rem; }
+
+/* Phone held sideways (also when mirrored to a TV): table on the left, title and podium on the right */
+@media (orientation: landscape) and (max-height: 600px) {
+  html.fit-mode .fairy-lights { display: none; }
+  html.fit-mode .home-layout { display: grid; grid-template-columns: max-content minmax(12rem, 1fr); gap: 0.8rem; align-items: start; }
+  html.fit-mode .home-top { order: 2; display: flex; flex-direction: column; gap: 0.6rem; }
+  html.fit-mode .season-header { flex-direction: column; align-items: flex-start; margin: 0; }
+  html.fit-mode .season-title { font-size: 1.5rem; }
+  html.fit-mode .season-stat-value { font-size: 1.2rem; }
+  html.fit-mode .season-stat-label { font-size: 0.6rem; }
+  html.fit-mode .podium { width: 100%; max-width: none; margin: 0; }
+  html.fit-mode .podium-crown { width: 1.3rem; height: 1.3rem; }
+  html.fit-mode .podium-names { font-size: 0.8rem; }
+  html.fit-mode .podium-tied { font-size: 0.6rem; }
+  html.fit-mode .podium-pts { font-size: 0.7rem; }
+  html.fit-mode .podium-pts > span { font-size: 1rem; }
+  html.fit-mode .podium-block { font-size: 1.4rem; }
+  html.fit-mode .podium-1 .podium-block { height: 4.2rem; }
+  html.fit-mode .podium-2 .podium-block { height: 3.1rem; }
+  html.fit-mode .podium-3 .podium-block { height: 2.2rem; }
+  html.fit-mode .lb-chips { flex: none; overflow: visible; margin-right: 0.4rem; }
+}
