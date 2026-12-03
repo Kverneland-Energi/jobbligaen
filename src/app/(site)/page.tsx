@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SeasonHeader, Standings } from "@/components/leaderboard";
+import { FitToScreen } from "@/components/fit-to-screen";
+import { Podium, SeasonHeader, Standings } from "@/components/leaderboard";
 import { getCurrentSeason, loadPublicBoard, picksAreOpen } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 
@@ -14,8 +15,13 @@ export default async function Home() {
   const open = picksAreOpen(season);
 
   return (
-    <>
-      <SeasonHeader board={board} />
+    <div className="home-layout">
+      <FitToScreen />
+      <div className="home-top">
+        <SeasonHeader board={board} />
+        {!open && <Podium rows={board.rows} />}
+      </div>
+      <div className="home-main">
       {open && (
         <div className="card mb-6 flex flex-wrap items-center justify-between gap-3 border-gold/40 p-4">
           <p>
@@ -29,6 +35,7 @@ export default async function Home() {
         </div>
       )}
       <Standings board={board} />
-    </>
+      </div>
+    </div>
   );
 }
