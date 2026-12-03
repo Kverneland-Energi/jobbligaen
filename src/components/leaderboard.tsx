@@ -4,6 +4,7 @@ import { picksAreOpen, type SeasonBoard } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { contestantStatus, seasonFinished, type LeaderboardRow } from "@/lib/scoring";
 import { FitToHeight } from "./fit-to-height";
+import { SideBetsPanel } from "./side-bets";
 import { Crown, StatusIcon, StatusLegend, statusFill, statusLabel } from "./status";
 
 const medalStyles = [
@@ -95,11 +96,22 @@ export function Standings({ board, tv = false, linkPlayers = true }: { board: Se
   );
   return (
     <>
-      {showPodium && <Podium rows={rows} tv={tv} linkPlayers={linkPlayers} />}
+      {showPodium &&
+        (tv ? (
+          // Podium in the middle, side bets in the free space to its left, only as wide as they need.
+          <div className="mb-4 grid grid-cols-[minmax(0,1fr)_minmax(0,56rem)_minmax(0,1fr)] items-end gap-6">
+            {board.sideBets.length > 0 ? <SideBetsPanel board={board} className="w-fit max-w-full justify-self-start" /> : <div />}
+            <Podium rows={rows} tv linkPlayers={linkPlayers} className="" />
+          </div>
+        ) : (
+          <Podium rows={rows} linkPlayers={linkPlayers} />
+        ))}
       {tv ? (
         // The TV has no room to repeat the podium, and the rest of the table is shrunk to fit the screen.
         <>
-          {tableRows.length > 0 && <StatusLegend showWinner={finished} large className="mb-3" />}
+          {tableRows.length > 0 && (
+            <StatusLegend showWinner={finished} showSideBets={board.sideBets.length > 0} large className="mb-3" />
+          )}
           <FitToHeight className="min-h-0 flex-1">{table}</FitToHeight>
         </>
       ) : (
@@ -122,13 +134,23 @@ const podiumStepHeight = { site: ["min-h-36", "min-h-28", "min-h-20"], tv: ["min
  * can share a step. Up to PODIUM_NAMES of them are listed above it on one wrapping line, with
  * "Delt (N)" when the place is shared. Everyone on a step has the same total.
  */
-export function Podium({ rows, tv = false, linkPlayers = true }: { rows: LeaderboardRow[]; tv?: boolean; linkPlayers?: boolean }) {
+export function Podium({
+  rows,
+  tv = false,
+  linkPlayers = true,
+  className = tv ? "mb-4" : "mb-8",
+}: {
+  rows: LeaderboardRow[];
+  tv?: boolean;
+  linkPlayers?: boolean;
+  className?: string;
+}) {
   const places = [2, 1, 3]
     .map((position) => ({ position, players: rows.filter((r) => r.position === position) }))
     .filter((p) => p.players.length > 0);
 
   return (
-    <section aria-label="Pallen" className={tv ? "mb-4" : "mb-8"}>
+    <section aria-label="Pallen" className={className}>
       <ol className={`mx-auto grid max-w-4xl items-end ${tv ? "gap-4" : "gap-2 sm:gap-3"}`} style={{ gridTemplateColumns: `repeat(${places.length}, minmax(0, 1fr))` }}>
         {places.map(({ position, players }) => (
           <li key={position} className="flex flex-col items-stretch" aria-label={`Plass ${position}`}>
@@ -236,7 +258,9 @@ export function Leaderboard({
 
   return (
     <>
-      {showLegend && <StatusLegend showWinner={finished} large={tv} className="mb-3" />}
+      {showLegend && (
+        <StatusLegend showWinner={finished} showSideBets={rows[0].sideBets.length > 0} large={tv} className="mb-3" />
+      )}
       {/* On wide TVs: two columns filled top-to-bottom, left column first, then the right. */}
       <ol
         className={tv ? "grid gap-2 xl:grid-flow-col xl:grid-cols-2 xl:grid-rows-(--tv-rows)" : "space-y-2"}
@@ -257,11 +281,7 @@ export function Leaderboard({
                 {row.picks.map((p) => (
                   <PickChip key={p.rank} pick={p} tv={tv} />
                 ))}
-                {row.sideBetPoints > 0 && (
-                  <span className={`rounded-full border border-gold/60 px-2 py-0.5 font-medium text-gold ${tv ? "text-base" : "text-xs"}`}>
-                    Sideveddemål +{row.sideBetPoints}
-                  </span>
-                )}
+                {row.sideBets.length > 0 && <SideBetAnswers row={row} tv={tv} />}
               </div>
             </div>
             <div
@@ -291,6 +311,39 @@ function Position({ position, tv }: { position: number; tv: boolean }) {
     >
       {position}
     </div>
+  );
+}
+
+/** Fill for an answer letter: correct, wrong, or not decided yet. */
+const answerFill = {
+  correct: "bg-in text-night",
+  wrong: "bg-out text-snow",
+  open: "border border-line text-muted",
+};
+
+/** The player's side-bet answers as J/N letters, coloured by whether they were right, and the points. */
+function SideBetAnswers({ row, tv }: { row: LeaderboardRow; tv: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-0.5 rounded-full border border-gold/60 font-medium ${tv ? "py-0.5 pl-1 pr-2.5 text-base" : "py-0.5 pl-0.5 pr-2 text-xs"}`}
+      aria-label={`Sideveddemål: ${row.sideBetPoints} poeng`}
+    >
+      {row.sideBets.map((b) => {
+        const result = b.outcome === null || b.answer === null ? "open" : b.answer === b.outcome ? "correct" : "wrong";
+        const answer = b.answer === null ? "Ikke svart" : b.answer ? "Ja" : "Nei";
+        const outcome = b.outcome === null ? "ikke avgjort" : b.outcome ? "ja" : "nei";
+        return (
+          <span
+            key={b.sideBetId}
+            title={`${b.question}: ${answer} (fasit: ${outcome})`}
+            className={`inline-flex items-center justify-center rounded-full font-bold leading-none ${tv ? "h-5 w-5 text-sm" : "h-4 w-4 text-[10px]"} ${answerFill[result]}`}
+          >
+            {b.answer === null ? "–" : b.answer ? "J" : "N"}
+          </span>
+        );
+      })}
+      <span className={`ml-1 font-bold tabular-nums ${row.sideBetPoints > 0 ? "text-gold" : "text-muted"}`}>+{row.sideBetPoints}</span>
+    </span>
   );
 }
 
